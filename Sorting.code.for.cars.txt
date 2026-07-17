@@ -1,0 +1,190 @@
+Sub AddCar()
+
+Dim strBrand As String
+Dim varPrice As Variant
+Dim varAccel As Variant
+Dim r As Integer
+
+strBrand = InputBox("Enter car brand:")
+varPrice = InputBox("Enter price:")
+varAccel = InputBox("Enter acceleration:")
+
+  
+If IsNumeric(varPrice) = False Or IsNumeric(varAccel) = False Then
+MsgBox "Price and acceleration must be numbers!"
+Exit Sub
+End If
+
+  
+r = 2
+Do Until Cells(r, 2) = ""
+r = r + 1
+Loop
+
+Cells(r, 1) = r - 1
+Cells(r, 2) = strBrand
+Cells(r, 3) = CDbl(varPrice)
+Cells(r, 4) = CSng(varAccel)
+
+MsgBox "Car added!" & vbCrLf & "Brand: " & strBrand & vbCrLf & _
+"Price: " & varPrice & vbCrLf & "Total cars: " & r - 1
+
+End Sub
+
+
+Sub SortCars()
+
+Dim arrBrand(1 To 100) As String
+Dim arrPrice(1 To 100) As Double
+Dim arrAccel(1 To 100) As Single
+Dim n As Integer
+Dim i As Integer
+Dim j As Integer
+Dim tempStr As String
+Dim tempPrice As Double
+Dim tempAccel As Single
+Dim choice As Variant
+Dim swapNeeded As Boolean
+Dim sortName As String
+
+
+choice = InputBox("Sort by what?" & vbCrLf & _
+"1 = Brand (A to Z)" & vbCrLf & _
+"2 = Price (low to high)" & vbCrLf & _
+"3 = Acceleration (fastest to slowest)")
+
+If IsNumeric(choice) = False Then
+MsgBox "Enter 1, 2 or 3!"
+Exit Sub
+End If
+
+
+n = 0
+Do Until Cells(n + 2, 2) = ""
+n = n + 1
+arrBrand(n) = Cells(n + 1, 2)
+arrPrice(n) = Cells(n + 1, 3)
+arrAccel(n) = Cells(n + 1, 4)
+Loop
+
+If n = 0 Then
+MsgBox "No cars to sort!"
+Exit Sub
+End If
+
+
+For i = 1 To n - 1
+For j = 1 To n - i
+
+swapNeeded = False
+
+Select Case choice
+Case 1
+sortName = "Brand"
+If arrBrand(j) > arrBrand(j + 1) Then swapNeeded = True
+Case 2
+sortName = "Price"
+If arrPrice(j) > arrPrice(j + 1) Then swapNeeded = True
+Case 3
+sortName = "Acceleration"
+If arrAccel(j) > arrAccel(j + 1) Then swapNeeded = True
+End Select
+
+If swapNeeded = True Then
+tempStr = arrBrand(j)
+arrBrand(j) = arrBrand(j + 1)
+arrBrand(j + 1) = tempStr
+
+tempPrice = arrPrice(j)
+arrPrice(j) = arrPrice(j + 1)
+arrPrice(j + 1) = tempPrice
+
+tempAccel = arrAccel(j)
+arrAccel(j) = arrAccel(j + 1)
+arrAccel(j + 1) = tempAccel
+End If
+
+Next j
+Next i
+
+
+For i = 1 To n
+Cells(i + 1, 1) = i
+Cells(i + 1, 2) = arrBrand(i)
+Cells(i + 1, 3) = arrPrice(i)
+Cells(i + 1, 4) = arrAccel(i)
+Next i
+
+MsgBox "Cars sorted by " & sortName & "!"
+
+End Sub
+
+
+Sub SaveToFile()
+
+Dim filePath As String
+Dim i As Integer
+
+filePath = InputBox("Where to save? Example: C:\cars.txt")
+If filePath = "" Then Exit Sub
+
+Open filePath For Output As #1
+
+
+Print #1, "No,Car Brand,Price,Acceleration(0-60mph)"
+
+i = 2
+Do Until Cells(i, 2) = ""
+Print #1, Cells(i, 1) & "," & Cells(i, 2) & "," & Cells(i, 3) & "," & Cells(i, 4)
+i = i + 1
+Loop
+
+Close #1
+
+MsgBox "Saved " & i - 2 & " cars!"
+
+End Sub
+
+
+Sub LoadFromFile()
+
+Dim filePath As String
+Dim xLine As String
+Dim fields() As String
+Dim n As Integer
+Dim isHeader As Boolean
+
+filePath = InputBox("File path to load: example C:\cars.txt")
+If filePath = "" Then Exit Sub
+
+   
+Range("A2:D101").ClearContents
+
+n = 0
+isHeader = True
+
+Open filePath For Input As #1
+Do Until EOF(1)
+Line Input #1, xLine
+
+If isHeader = True Then
+           
+isHeader = False
+Else
+fields = Split(xLine, ",")
+If UBound(fields) = 3 Then
+n = n + 1
+Cells(n + 1, 1) = n
+Cells(n + 1, 2) = fields(1)
+Cells(n + 1, 3) = fields(2)
+Cells(n + 1, 4) = fields(3)
+End If
+End If
+Loop
+Close #1
+
+MsgBox "Loaded " & n & " cars"
+
+End Sub
+
+
